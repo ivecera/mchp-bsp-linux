@@ -2813,7 +2813,12 @@ static int zl3073x_dpll_ptp_time_adjust(struct zl3073x_dpll *zldpll, s64 sec,
 			return 0;
 	}
 
-	/* Phase step or TIE write failed, fall back to ToD adjust */
+	/* Phase step or TIE write failed, fall back to ToD adjust, which
+	 * moves the ToD alone, away from the stepped outputs.
+	 */
+	dev_warn_ratelimited(zldev->dev,
+			     "DPLL%u sub-second adjustment failed (%pe), adjusting the ToD alone\n",
+			     zldpll->id, ERR_PTR(rc));
 	rc = zl3073x_chan_tod_adjust(zldev, zldpll->id,
 				     ns_to_timespec64(rem));
 
